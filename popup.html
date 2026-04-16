@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <h2>ReadIt2Me</h2>
+
+    <div id="status" class="status"></div>
+
+    <div id="selectedText" class="selected-text"></div>
+
+    <div class="controls">
+      <button id="playBtn" disabled>Play</button>
+      <button id="pauseBtn" disabled>Pause</button>
+      <button id="stopBtn" disabled>Stop</button>
+    </div>
+
+    <div class="progress">
+      <span id="progressText">0 / 0</span>
+      <div id="progressBar" class="progress-bar">
+        <div id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="options">
+      <label>
+        Voice:
+        <select id="voiceSelect">
+          <option value="default_zh">Default Chinese</option>
+        </select>
+      </label>
+
+      <div id="styleOptions" class="style-options"></div>
+    </div>
+
+    <a href="settings.html" target="_blank">Settings</a>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
