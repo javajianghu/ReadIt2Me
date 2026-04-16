@@ -1,0 +1,60 @@
+// settings.js
+const DEFAULT_SETTINGS = {
+  apiKey: '',
+  voice: 'default_zh',
+  styles: [],
+  chunkSize: 100
+};
+
+async function loadSettings() {
+  const result = await chrome.storage.local.get(DEFAULT_SETTINGS);
+  return result;
+}
+
+async function saveSettings(settings) {
+  await chrome.storage.local.set(settings);
+}
+
+// Populate form from stored settings
+async function initializeSettingsForm() {
+  const settings = await loadSettings();
+  document.getElementById('apiKey').value = settings.apiKey;
+  document.getElementById('voice').value = settings.voice;
+  document.getElementById('chunkSize').value = settings.chunkSize;
+
+  // Style checkboxes - predefined list of available styles
+  const availableStyles = ['台湾腔', '变快', '变慢', '活泼', '温柔'];
+  const styleContainer = document.getElementById('styleCheckboxes');
+  availableStyles.forEach(style => {
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = style;
+    checkbox.id = `style-${style}`;
+    if (settings.styles.includes(style)) checkbox.checked = true;
+
+    const label = document.createElement('label');
+    label.htmlFor = `style-${style}`;
+    label.textContent = style;
+
+    styleContainer.appendChild(checkbox);
+    styleContainer.appendChild(label);
+    styleContainer.appendChild(document.createElement('br'));
+  });
+}
+
+// Save on form submit
+document.addEventListener('DOMContentLoaded', () => {
+  initializeSettingsForm();
+  document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const styles = [...document.querySelectorAll('#styleCheckboxes input:checked')]
+      .map(cb => cb.value);
+    await saveSettings({
+      apiKey: document.getElementById('apiKey').value,
+      voice: document.getElementById('voice').value,
+      chunkSize: parseInt(document.getElementById('chunkSize').value, 10),
+      styles
+    });
+    document.getElementById('status').textContent = 'Settings saved!';
+  });
+});
