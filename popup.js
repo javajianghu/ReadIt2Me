@@ -1,9 +1,8 @@
 // popup.js
 
-let audioQueue = [];
-let currentIndex = 0;
+// Initialize audio queue
+const audioQueue = new AudioQueue();
 let isPaused = false;
-let currentAudio = null;
 
 const playBtn = document.getElementById('playBtn');
 const pauseBtn = document.getElementById('pauseBtn');
@@ -12,6 +11,27 @@ const statusEl = document.getElementById('status');
 const selectedTextEl = document.getElementById('selectedText');
 const progressText = document.getElementById('progressText');
 const progressFill = document.getElementById('progressFill');
+
+// Set up audio queue callbacks
+audioQueue.onProgress = (current, total) => {
+  progressText.textContent = `${current} / ${total}`;
+  const percent = total > 0 ? (current / total) * 100 : 0;
+  progressFill.style.width = `${percent}%`;
+};
+
+audioQueue.onComplete = () => {
+  statusEl.textContent = 'Complete';
+  statusEl.className = 'status ready';
+  playBtn.disabled = false;
+  pauseBtn.disabled = true;
+  stopBtn.disabled = true;
+  isPaused = false;
+  pauseBtn.textContent = 'Pause';
+};
+
+audioQueue.onError = (error) => {
+  showError(error);
+};
 
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
@@ -25,7 +45,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       handleTextSelected(message.text);
     }
     if (message.type === 'AUDIO_ENDED') {
-      playNext();
+      // Audio ended event is handled by AudioQueue internally
+      // This is for cross-script communication if needed
     }
     if (message.type === 'AUDIO_ERROR') {
       showError(message.error);
@@ -83,9 +104,11 @@ async function handlePlay() {
 
   // Split text into chunks
   const chunks = splitText(text, settings.chunkSize || 100);
-  audioQueue = [];
-  currentIndex = 0;
+
+  // Clear and reset audio queue
+  audioQueue.clear();
   isPaused = false;
+  pauseBtn.textContent = 'Pause';
 
   statusEl.textContent = 'Synthesizing...';
   statusEl.className = 'status';
@@ -94,7 +117,7 @@ async function handlePlay() {
   for (let i = 0; i < chunks.length; i++) {
     try {
       const audioUrl = await synthesize(chunks[i], voice, selectedStyles);
-      audioQueue.push(audioUrl);
+      audioQueue.enqueue(audioUrl);
       statusEl.textContent = `Synthesizing ${i + 1}/${chunks.length}...`;
     } catch (error) {
       showError(`Failed to synthesize chunk ${i + 1}: ${error.message}`);
@@ -105,12 +128,11 @@ async function handlePlay() {
   // Start playing
   statusEl.textContent = 'Playing';
   statusEl.className = 'status playing';
-  updateProgress();
   playBtn.disabled = true;
   pauseBtn.disabled = false;
   stopBtn.disabled = false;
 
-  playCurrent();
+  audioQueue.play();
 }
 
 function synthesize(text, voice, styles) {
@@ -136,88 +158,31 @@ function splitText(text, chunkSize) {
   return chunks;
 }
 
-function playCurrent() {
-  if (currentIndex >= audioQueue.length) {
-    handlePlaybackComplete();
-    return;
-  }
-
-  currentAudio = new Audio(audioQueue[currentIndex]);
-  currentAudio.addEventListener('ended', () => {
-    if (!isPaused) {
-      currentIndex++;
-      updateProgress();
-      playCurrent();
-    }
-  });
-  currentAudio.addEventListener('error', (e) => {
-    showError(`Playback error: ${e.message || 'Unknown error'}`);
-  });
-
-  currentAudio.play();
-}
-
-function playNext() {
-  currentIndex++;
-  updateProgress();
-  if (currentIndex < audioQueue.length) {
-    playCurrent();
-  } else {
-    handlePlaybackComplete();
-  }
-}
-
 function handlePause() {
-  if (currentAudio) {
-    currentAudio.pause();
-    isPaused = true;
-    pauseBtn.textContent = 'Resume';
-  }
+  audioQueue.pause();
+  isPaused = true;
+  pauseBtn.textContent = 'Resume';
 }
 
 function handleResume() {
-  if (currentAudio) {
-    currentAudio.play();
-    isPaused = false;
-    pauseBtn.textContent = 'Pause';
-  }
+  audioQueue.resume();
+  isPaused = false;
+  pauseBtn.textContent = 'Pause';
 }
 
 function handleStop() {
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio = null;
-  }
-  audioQueue = [];
-  currentIndex = 0;
-  isPaused = false;
+  audioQueue.stop();
 
   playBtn.disabled = false;
   pauseBtn.disabled = true;
   stopBtn.disabled = true;
   pauseBtn.textContent = 'Pause';
+  isPaused = false;
 
   statusEl.textContent = 'Stopped';
   statusEl.className = 'status';
-  updateProgress();
-}
-
-function handlePlaybackComplete() {
-  statusEl.textContent = 'Complete';
-  statusEl.className = 'status ready';
-  playBtn.disabled = false;
-  pauseBtn.disabled = true;
-  stopBtn.disabled = true;
-  currentIndex = 0;
-  audioQueue = [];
-}
-
-function updateProgress() {
-  progressText.textContent = `${currentIndex} / ${audioQueue.length}`;
-  const percent = audioQueue.length > 0
-    ? (currentIndex / audioQueue.length) * 100
-    : 0;
-  progressFill.style.width = `${percent}%`;
+  progressText.textContent = '0 / 0';
+  progressFill.style.width = '0%';
 }
 
 function showError(message) {
