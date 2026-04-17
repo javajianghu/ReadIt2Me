@@ -133,6 +133,30 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .catch(error => sendResponse({ success: false, error: error.message }));
     return true;
   }
+
+  if (message.type === 'MERGE_CHUNKS') {
+    const { chunks } = message; // Array of { text, audioUrl }
+    if (!chunks || chunks.length === 0) {
+      sendResponse({ success: false, error: 'No chunks to merge' });
+      return true;
+    }
+    if (chunks.length === 1) {
+      sendResponse({ success: true, audioUrl: chunks[0].audioUrl });
+      return true;
+    }
+    try {
+      const dataArrays = chunks.map(chunk => parseWav(chunk.audioUrl).data);
+      const firstWav = parseWav(chunks[0].audioUrl);
+      const totalDataSize = dataArrays.reduce((sum, data) => sum + data.byteLength, 0);
+      const mergedWav = createWavFile(firstWav.format, totalDataSize, dataArrays);
+      const mergedBase64 = arrayBufferToBase64(mergedWav);
+      const mergedAudioUrl = `data:audio/wav;base64,${mergedBase64}`;
+      sendResponse({ success: true, audioUrl: mergedAudioUrl });
+    } catch (error) {
+      sendResponse({ success: false, error: error.message });
+    }
+    return true;
+  }
 });
 
 // WAV merge helper functions

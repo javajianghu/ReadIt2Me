@@ -31,30 +31,16 @@
         </div>
       </div>
 
-      <div class="options">
-        <label>
-          音色：
-          <select id="voiceSelect">
-            <option value="default_zh">MiMo-中文女声</option>
-            <option value="default_en">MiMo-英文女声</option>
-            <option value="mimo_default">MiMo-默认</option>
-          </select>
-        </label>
-
-        <div id="styleOptions" class="style-options"></div>
-      </div>
+      <div id="audioList" class="audio-list"></div>
     </div>
 
     <div id="historyPanel" class="panel hidden">
       <div id="historyList" class="history-list"></div>
-      <div id="historyActions" class="history-actions hidden">
-        <button id="downloadSelectedBtn" class="btn-download">下载选中</button>
-        <button id="mergeSelectedBtn" class="btn-merge">合并下载</button>
-        <button id="deleteSelectedBtn" class="btn-delete">删除选中</button>
-      </div>
     </div>
 
-    <a href="settings.html" target="_blank">设置</a>
+    <div class="footer">
+      <button id="settingsBtn" class="btn-settings">设置默认值</button>
+    </div>
   </div>
   <script src="audioQueue.js"></script>
   <script src="popup.js"></script>
