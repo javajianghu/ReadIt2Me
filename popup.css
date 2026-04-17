@@ -45,9 +45,9 @@ body {
 }
 
 #playBtn { background: #4caf50; color: white; }
-#pauseBtn { background: #ff9800; color: white; }
+#playSingleBtn { background: #ff9800; color: white; }
 #stopBtn { background: #f44336; color: white; }
-#playBtn:disabled, #pauseBtn:disabled, #stopBtn:disabled {
+#playBtn:disabled, #playSingleBtn:disabled, #stopBtn:disabled {
   background: #ccc;
   cursor: not-allowed;
 }
@@ -184,6 +184,14 @@ body {
 
 .audio-play-btn:hover {
   background: #45a049;
+}
+
+.audio-play-btn.playing {
+  background: #f44336;
+}
+
+.audio-play-btn.playing:hover {
+  background: #d32f2f;
 }
 
 /* History Panel */

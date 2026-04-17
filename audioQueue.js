@@ -5,10 +5,12 @@ class AudioQueue {
     this.queue = [];
     this.currentIndex = 0;
     this.isPaused = false;
+    this.isPlaying = false; // Track if currently playing
     this.currentAudio = null;
     this.onProgress = null;
     this.onComplete = null;
     this.onError = null;
+    this.singlePlayMode = false; // When true, don't auto-advance to next
   }
 
   enqueue(audioUrl) {
@@ -19,6 +21,8 @@ class AudioQueue {
     this.queue = [];
     this.currentIndex = 0;
     this.isPaused = false;
+    this.isPlaying = false;
+    this.singlePlayMode = false;
     if (this.currentAudio) {
       this.currentAudio.pause();
       this.currentAudio = null;
@@ -47,6 +51,7 @@ class AudioQueue {
   }
 
   stop() {
+    this.isPlaying = false;
     this.clear();
     this.notifyProgress();
   }
@@ -61,6 +66,7 @@ class AudioQueue {
 
   playCurrent() {
     if (this.currentIndex >= this.queue.length) {
+      this.isPlaying = false;
       this.onComplete?.();
       return;
     }
@@ -69,18 +75,24 @@ class AudioQueue {
     this.currentAudio = new Audio(url);
 
     this.currentAudio.addEventListener('ended', () => {
-      if (!this.isPaused) {
+      if (!this.isPaused && !this.singlePlayMode) {
         this.currentIndex++;
         this.notifyProgress();
         this.playCurrent();
+      } else if (!this.isPaused && this.singlePlayMode) {
+        this.isPlaying = false;
+        this.onComplete?.();
       }
     });
 
     this.currentAudio.addEventListener('error', (e) => {
+      this.isPlaying = false;
       this.onError?.(e.message || 'Playback error');
     });
 
     this.currentAudio.play();
+    this.isPlaying = true;
+    this.notifyProgress();
   }
 
   notifyProgress() {

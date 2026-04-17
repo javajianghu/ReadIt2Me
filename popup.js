@@ -2,14 +2,14 @@
 
 // Initialize audio queue
 const audioQueue = new AudioQueue();
-let isPaused = false;
+let isPlaying = false; // Track if audio is currently playing
 let historyMode = false;
 let currentHistory = [];
 let synthesizedChunks = []; // Store synthesized chunks with their text
 
 // Elements
 const playBtn = document.getElementById('playBtn');
-const pauseBtn = document.getElementById('pauseBtn');
+const playSingleBtn = document.getElementById('playSingleBtn');
 const stopBtn = document.getElementById('stopBtn');
 const statusEl = document.getElementById('status');
 const selectedTextEl = document.getElementById('selectedText');
@@ -39,13 +39,21 @@ audioQueue.onProgress = (current, total) => {
 };
 
 audioQueue.onComplete = () => {
+  isPlaying = false;
   statusEl.textContent = '播放完成';
   statusEl.className = 'status ready';
   playBtn.disabled = false;
-  pauseBtn.disabled = true;
+  playSingleBtn.disabled = true;
+  playSingleBtn.textContent = '播放';
   stopBtn.disabled = true;
-  isPaused = false;
-  pauseBtn.textContent = '暂停';
+  // Reset the currently playing audio item button to "播放"
+  audioListEl.querySelectorAll('.audio-play-btn.playing').forEach(btn => {
+    btn.textContent = '播放';
+    btn.classList.remove('playing');
+  });
+  audioListEl.querySelectorAll('.audio-item.playing').forEach(item => {
+    item.classList.remove('playing');
+  });
 };
 
 audioQueue.onError = (error) => {
@@ -253,17 +261,46 @@ async function mergeAudioChunks(chunks) {
 function playAudioChunk(index) {
   if (index < 0 || index >= synthesizedChunks.length) return;
 
-  audioQueue.clear();
-  // Queue from current index onwards
-  for (let i = index; i < synthesizedChunks.length; i++) {
-    audioQueue.enqueue(synthesizedChunks[i].audioUrl);
+  // Check if this item is already playing
+  const item = audioListEl.querySelector(`.audio-item[data-index="${index}"]`);
+  const btn = item?.querySelector('.audio-play-btn');
+
+  if (audioQueue.isPlaying && btn && btn.textContent === '停止') {
+    // This item is playing, stop it
+    audioQueue.stop();
+    if (btn) {
+      btn.textContent = '播放';
+      btn.classList.remove('playing');
+    }
+    item?.classList.remove('playing');
+  } else {
+    // Play this item only (single play mode - no auto advance)
+    audioQueue.clear();
+    audioQueue.singlePlayMode = true;
+    audioQueue.enqueue(synthesizedChunks[index].audioUrl);
+    audioQueue.play();
+
+    // Update all other buttons to "播放"
+    updateAllAudioPlayButtons('播放', index);
+    // Set this button to "停止"
+    if (btn) {
+      btn.textContent = '停止';
+      btn.classList.add('playing');
+    }
+    // Highlight this item
+    item?.classList.add('playing');
   }
-  audioQueue.play();
 }
 
 function updateAudioListHighlight(currentIndex) {
   audioListEl.querySelectorAll('.audio-item').forEach((item, i) => {
-    item.classList.toggle('playing', i === currentIndex);
+    const btn = item.querySelector('.audio-play-btn');
+    const isCurrent = i === currentIndex;
+    item.classList.toggle('playing', isCurrent);
+    if (btn) {
+      btn.textContent = isCurrent ? '停止' : '播放';
+      btn.classList.toggle('playing', isCurrent);
+    }
   });
 }
 
@@ -289,10 +326,9 @@ async function handlePlay() {
   statusEl.textContent = '正在合成...';
   statusEl.className = 'status playing';
   playBtn.disabled = true;
-  pauseBtn.disabled = false;
+  playSingleBtn.disabled = false;
   stopBtn.disabled = false;
-  isPaused = false;
-  pauseBtn.textContent = '暂停';
+  isPlaying = false;
 
   try {
     // Get voice and styles from settings
@@ -348,6 +384,8 @@ async function handlePlay() {
     }
     audioQueue.play();
 
+    isPlaying = true;
+    playSingleBtn.textContent = '停止';
     statusEl.textContent = '正在播放';
     statusEl.className = 'status playing';
 
@@ -357,31 +395,69 @@ async function handlePlay() {
   }
 }
 
-function handlePause() {
-  audioQueue.pause();
-  isPaused = true;
-  pauseBtn.textContent = '继续';
+function handlePlaySingle() {
+  if (isPlaying) {
+    // Currently playing - stop it
+    handleStop();
+  } else {
+    // Start playing from the beginning
+    if (synthesizedChunks.length === 0) return;
+
+    audioQueue.clear();
+    for (const chunk of synthesizedChunks) {
+      audioQueue.enqueue(chunk.audioUrl);
+    }
+    audioQueue.play();
+
+    isPlaying = true;
+    playSingleBtn.textContent = '停止';
+    statusEl.textContent = '正在播放';
+    statusEl.className = 'status playing';
+    // Reset all audio list buttons and highlight first item
+    updateAllAudioPlayButtons('播放');
+    const firstItem = audioListEl.querySelector('.audio-item[data-index="0"]');
+    if (firstItem) {
+      const btn = firstItem.querySelector('.audio-play-btn');
+      if (btn) {
+        btn.textContent = '停止';
+        btn.classList.add('playing');
+      }
+      firstItem.classList.add('playing');
+    }
+  }
 }
 
-function handleResume() {
-  audioQueue.resume();
-  isPaused = false;
-  pauseBtn.textContent = '暂停';
+function updateAllAudioPlayButtons(text, excludeIndex = -1) {
+  audioListEl.querySelectorAll('.audio-play-btn').forEach(btn => {
+    const btnIndex = parseInt(btn.dataset.index);
+    if (btnIndex !== excludeIndex) {
+      btn.textContent = text;
+      btn.classList.remove('playing');
+    }
+  });
 }
 
 function handleStop() {
   audioQueue.stop();
 
   playBtn.disabled = false;
-  pauseBtn.disabled = true;
+  playSingleBtn.disabled = true;
+  playSingleBtn.textContent = '播放';
   stopBtn.disabled = true;
-  pauseBtn.textContent = '暂停';
-  isPaused = false;
+  isPlaying = false;
 
   statusEl.textContent = '已停止';
   statusEl.className = 'status';
   // 停止时隐藏进度条（没有播放列表时不显示）
   progressText.parentElement.classList.add('hidden');
+  // Reset the currently playing audio item button to "播放"
+  audioListEl.querySelectorAll('.audio-play-btn.playing').forEach(btn => {
+    btn.textContent = '播放';
+    btn.classList.remove('playing');
+  });
+  audioListEl.querySelectorAll('.audio-item.playing').forEach(item => {
+    item.classList.remove('playing');
+  });
 }
 
 function showError(message) {
@@ -392,11 +468,5 @@ function showError(message) {
 
 // Button event listeners
 playBtn.addEventListener('click', handlePlay);
-pauseBtn.addEventListener('click', () => {
-  if (isPaused) {
-    handleResume();
-  } else {
-    handlePause();
-  }
-});
+playSingleBtn.addEventListener('click', handlePlaySingle);
 stopBtn.addEventListener('click', handleStop);
