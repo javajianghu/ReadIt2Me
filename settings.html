@@ -1,36 +1,39 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-  <title>ReadIt2Me Settings</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReadIt2Me 设置</title>
   <link rel="stylesheet" href="settings.css">
 </head>
 <body>
-  <h1>ReadIt2Me Settings</h1>
+  <h1>ReadIt2Me 设置</h1>
   <form id="settingsForm">
     <div class="form-group">
-      <label for="apiKey">API Key:</label>
-      <input type="password" id="apiKey" required placeholder="Enter your Xiaomi Mimo API key">
+      <label for="apiKey">API 密钥：</label>
+      <input type="password" id="apiKey" required placeholder="输入您的小米MIMO apiKey">
     </div>
 
     <div class="form-group">
-      <label for="voice">Voice:</label>
+      <label for="voice">音色：</label>
       <select id="voice">
-        <option value="default_zh">Default Chinese</option>
-        <option value="custom_voice">Custom Voice</option>
+        <option value="default_zh">MiMo-中文女声</option>
+        <option value="default_en">MiMo-英文女声</option>
+        <option value="mimo_default">MiMo-默认</option>
       </select>
     </div>
 
     <div class="form-group">
-      <label>Styles (select multiple):</label>
+      <label>朗读风格（可多选）：</label>
       <div id="styleCheckboxes"></div>
     </div>
 
     <div class="form-group">
-      <label for="chunkSize">Chunk Size (characters):</label>
-      <input type="number" id="chunkSize" value="100" min="50" max="500">
+      <label for="chunkSize">分段大小（字符数）：</label>
+      <input type="number" id="chunkSize" value="500" min="50" max="1000">
     </div>
 
-    <button type="submit">Save Settings</button>
+    <button type="submit">保存设置</button>
     <span id="status"></span>
   </form>
   <script src="settings.js"></script>

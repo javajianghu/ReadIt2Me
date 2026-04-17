@@ -23,7 +23,18 @@ async function initializeSettingsForm() {
   document.getElementById('chunkSize').value = settings.chunkSize;
 
   // Style checkboxes - predefined list of available styles
-  const availableStyles = ['台湾腔', '变快', '变慢', '活泼', '温柔'];
+  const availableStyles = [
+    // 语速控制
+    '变快', '变慢',
+    // 情绪变化
+    '开心', '悲伤', '生气',
+    // 角色扮演
+    '孙悟空', '林黛玉',
+    // 风格变化
+    '悄悄话', '夹子音', '台湾腔',
+    // 方言
+    '东北话', '四川话', '河南话', '粤语'
+  ];
   const styleContainer = document.getElementById('styleCheckboxes');
   availableStyles.forEach(style => {
     const checkbox = document.createElement('input');
@@ -55,6 +66,6 @@ document.addEventListener('DOMContentLoaded', () => {
       chunkSize: parseInt(document.getElementById('chunkSize').value, 10),
       styles
     });
-    document.getElementById('status').textContent = 'Settings saved!';
+    document.getElementById('status').textContent = '设置已保存！';
   });
 });

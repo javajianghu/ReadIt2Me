@@ -82,3 +82,142 @@ body {
 .style-options label {
   margin-right: 10px;
 }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.tab {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #e0e0e0;
+  font-size: 13px;
+}
+
+.tab.active {
+  background: #4285f4;
+  color: white;
+}
+
+.panel.hidden {
+  display: none;
+}
+
+.progress.hidden {
+  display: none;
+}
+
+/* History Panel */
+.history-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.history-item {
+  padding: 10px 8px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.history-item:hover {
+  background: #f5f5f5;
+}
+
+.history-item.selected {
+  background: #e3f2fd;
+}
+
+.history-item .checkbox {
+  margin-top: 2px;
+  cursor: pointer;
+}
+
+.history-item .content {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-item .title {
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 2px;
+  word-break: break-all;
+}
+
+.history-item .meta {
+  font-size: 10px;
+  color: #666;
+}
+
+.history-item .actions {
+  display: flex;
+  gap: 4px;
+}
+
+.history-item .actions button {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.history-item .actions .play-btn {
+  background: #4caf50;
+  color: white;
+}
+
+.history-item .actions .download-btn {
+  background: #2196f3;
+  color: white;
+}
+
+.history-item .actions .delete-btn {
+  background: #f44336;
+  color: white;
+}
+
+.history-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.history-actions button {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  color: white;
+}
+
+.history-actions .btn-download {
+  background: #4caf50;
+}
+
+.history-actions .btn-merge {
+  background: #2196f3;
+}
+
+.history-actions .btn-delete {
+  background: #f44336;
+}
+
+.history-empty {
+  padding: 20px;
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+}

@@ -2,14 +2,14 @@
   "manifest_version": 3,
   "name": "ReadIt2Me",
   "version": "1.0.0",
-  "description": "Text-to-speech reader using Xiaomi Mimo v2-tts",
+  "description": "使用小米mimo-v2-tts API 的文字转语音朗读插件",
   "permissions": ["activeTab", "storage"],
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
-      "16": "assets/icon-16.png",
-      "48": "assets/icon-48.png",
-      "128": "assets/icon-128.png"
+      "16": "assets/文字转语音.png",
+      "48": "assets/文字转语音.png",
+      "128": "assets/文字转语音.png"
     }
   },
   "background": {

@@ -1,41 +1,60 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
+  <meta charset="UTF-8">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="popup-container">
-    <h2>ReadIt2Me</h2>
+    <h2>ReadIt2Me-读给我听</h2>
 
-    <div id="status" class="status"></div>
-
-    <div id="selectedText" class="selected-text"></div>
-
-    <div class="controls">
-      <button id="playBtn" disabled>Play</button>
-      <button id="pauseBtn" disabled>Pause</button>
-      <button id="stopBtn" disabled>Stop</button>
+    <div class="tabs">
+      <button id="tabPlay" class="tab active">当前记录</button>
+      <button id="tabHistory" class="tab">历史记录</button>
     </div>
 
-    <div class="progress">
-      <span id="progressText">0 / 0</span>
-      <div id="progressBar" class="progress-bar">
-        <div id="progressFill"></div>
+    <div id="playPanel" class="panel">
+      <div id="status" class="status"></div>
+
+      <div id="selectedText" class="selected-text"></div>
+
+      <div class="controls">
+        <button id="playBtn" disabled>合成语音</button>
+        <button id="pauseBtn" disabled>暂停</button>
+        <button id="stopBtn" disabled>停止</button>
+      </div>
+
+      <div id="progress" class="progress hidden">
+        <span id="progressText">0 / 0</span>
+        <div id="progressBar" class="progress-bar">
+          <div id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="options">
+        <label>
+          音色：
+          <select id="voiceSelect">
+            <option value="default_zh">MiMo-中文女声</option>
+            <option value="default_en">MiMo-英文女声</option>
+            <option value="mimo_default">MiMo-默认</option>
+          </select>
+        </label>
+
+        <div id="styleOptions" class="style-options"></div>
       </div>
     </div>
 
-    <div class="options">
-      <label>
-        Voice:
-        <select id="voiceSelect">
-          <option value="default_zh">Default Chinese</option>
-        </select>
-      </label>
-
-      <div id="styleOptions" class="style-options"></div>
+    <div id="historyPanel" class="panel hidden">
+      <div id="historyList" class="history-list"></div>
+      <div id="historyActions" class="history-actions hidden">
+        <button id="downloadSelectedBtn" class="btn-download">下载选中</button>
+        <button id="mergeSelectedBtn" class="btn-merge">合并下载</button>
+        <button id="deleteSelectedBtn" class="btn-delete">删除选中</button>
+      </div>
     </div>
 
-    <a href="settings.html" target="_blank">Settings</a>
+    <a href="settings.html" target="_blank">设置</a>
   </div>
   <script src="audioQueue.js"></script>
   <script src="popup.js"></script>

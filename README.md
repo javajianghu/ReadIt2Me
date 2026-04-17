@@ -1,46 +1,46 @@
-# ReadIt2Me Chrome Extension
+# ReadIt2Me Chrome 插件
 
-A Chrome extension that reads selected text aloud using Xiaomi Mimo v2-tts API.
+一款使用小米 mimo-v2-tts API 将选中文字朗读出来的 Chrome 插件。
 
-## Features
+## 功能特性
 
-- Select any text on a webpage and have it read aloud
-- Multiple voice styles (台湾腔, 变快, 变慢, 活泼, 温柔)
-- Sequential audio playback for long texts
-- Pause/Resume/Stop controls
-- Configurable settings (API key, voice, styles, chunk size)
+- 在任何网页上选中文字，即可朗读
+- 多种朗读风格（台湾腔、变快、变慢、活泼、温柔）
+- 长文本分段连续播放
+- 播放/暂停/停止控制
+- 可配置设置（API 密钥、音色、风格、分段大小）
 
-## Installation
+## 安装步骤
 
-1. Open Chrome and go to `chrome://extensions/`
-2. Enable "Developer mode" (toggle in top right)
-3. Click "Load unpacked"
-4. Select the `readIt2me` directory
+1. 打开 Chrome，进入 `chrome://extensions/`
+2. 开启右上角的"开发者模式"
+3. 点击"加载已解压的扩展程序"
+4. 选择 `readIt2me` 目录
 
-## Configuration
+## 配置步骤
 
-1. Click the extension icon in Chrome toolbar
-2. Click "Settings" link
-3. Enter your Xiaomi Mimo API key
-4. Select your preferred voice and styles
-5. Click "Save Settings"
+1. 点击 Chrome 工具栏中的插件图标
+2. 点击"设置"链接
+3. 输入您的小米 Mimo API 密钥
+4. 选择您偏好的音色和风格
+5. 点击"保存设置"
 
-## Usage
+## 使用方法
 
-1. Select text on any webpage
-2. Click the ReadIt2Me extension icon
-3. Click "Play" to start reading
-4. Use Pause/Stop buttons to control playback
+1. 在任意网页上选中文本
+2. 点击 ReadIt2Me 插件图标
+3. 点击"播放"开始朗读
+4. 使用"暂停/停止"按钮控制播放
 
-## API
+## API 说明
 
-Uses Xiaomi Mimo v2-tts API. Text is automatically split into chunks (default 100 characters) for synthesis.
+使用小米 mimo-v2-tts API。文本会自动分段（默认每段 500 字符）进行合成。
 
-## Files
+## 文件说明
 
-- `manifest.json` - Extension manifest
-- `background.js` - Service worker for API calls
-- `content.js` - Content script for text selection
-- `popup.html/css/js` - Popup UI
-- `settings.html/css/js` - Settings page
-- `audioQueue.js` - Audio queue manager
+- `manifest.json` - 插件配置文件
+- `background.js` - API 调用服务脚本
+- `content.js` - 文本选择内容脚本
+- `popup.html/css/js` - 弹出窗口界面
+- `settings.html/css/js` - 设置页面
+- `audioQueue.js` - 音频队列管理器
