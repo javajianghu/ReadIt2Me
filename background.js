@@ -107,8 +107,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       while (history.length > 20) {
         history.pop();
       }
-      return chrome.storage.local.set({ history }).then(() => ({ success: true, item }));
-    }).then(result => sendResponse(result));
+      return chrome.storage.local.set({ history });
+    }).then(() => {
+      sendResponse({ success: true, item });
+    }).catch(error => {
+      sendResponse({ success: false, error: error.message });
+    });
     return true;
   }
 

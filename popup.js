@@ -2,10 +2,10 @@
 
 // Initialize audio queue
 const audioQueue = new AudioQueue();
-let isPlaying = false; // Track if audio is currently playing
+let isPlaying = false;
 let historyMode = false;
 let currentHistory = [];
-let synthesizedChunks = []; // Store synthesized chunks with their text
+let synthesizedChunks = [];
 
 // Elements
 const playBtn = document.getElementById('playBtn');
@@ -20,12 +20,13 @@ const tabHistory = document.getElementById('tabHistory');
 const playPanel = document.getElementById('playPanel');
 const historyPanel = document.getElementById('historyPanel');
 const historyList = document.getElementById('historyList');
+const saveHistoryBtn = document.getElementById('saveHistoryBtn');
+const downloadBtn = document.getElementById('downloadBtn');
 const audioListEl = document.getElementById('audioList');
 
 // Set up audio queue callbacks
 audioQueue.onProgress = (current, total) => {
   if (total === 0) {
-    // 没有播放列表时隐藏进度条
     progressText.parentElement.classList.add('hidden');
     return;
   }
@@ -33,8 +34,6 @@ audioQueue.onProgress = (current, total) => {
   progressText.textContent = `${current} / ${total}`;
   const percent = (current / total) * 100;
   progressFill.style.width = `${percent}%`;
-
-  // Highlight current audio item
   updateAudioListHighlight(current);
 };
 
@@ -42,11 +41,8 @@ audioQueue.onComplete = () => {
   isPlaying = false;
   statusEl.textContent = '播放完成';
   statusEl.className = 'status ready';
-  playBtn.disabled = false;
-  playSingleBtn.disabled = true;
   playSingleBtn.textContent = '播放';
-  stopBtn.disabled = true;
-  // Reset the currently playing audio item button to "播放"
+  stopBtn && (stopBtn.disabled = true);
   audioListEl.querySelectorAll('.audio-play-btn.playing').forEach(btn => {
     btn.textContent = '播放';
     btn.classList.remove('playing');
@@ -62,29 +58,22 @@ audioQueue.onError = (error) => {
 
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
-  // Tab event listeners
   tabPlay.addEventListener('click', () => switchTab('play'));
   tabHistory.addEventListener('click', () => switchTab('history'));
 
-  // Settings button
   document.getElementById('settingsBtn').addEventListener('click', () => {
     chrome.runtime.openOptionsPage();
   });
 
-  // Listen for messages from content script
   chrome.runtime.onMessage.addListener((message) => {
     if (message.type === 'TEXT_SELECTED') {
       handleTextSelected(message.text);
-    }
-    if (message.type === 'AUDIO_ENDED') {
-      // Audio ended event is handled by AudioQueue internally
     }
     if (message.type === 'AUDIO_ERROR') {
       showError(message.error);
     }
   });
 
-  // Get selected text from active tab
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   chrome.tabs.sendMessage(tab.id, { type: 'GET_SELECTED_TEXT' }, (response) => {
     if (response && response.text) {
@@ -133,7 +122,6 @@ function renderHistoryList(history) {
     </div>
   `).join('');
 
-  // Add event listeners
   historyList.querySelectorAll('.play-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -217,6 +205,7 @@ function downloadAudio(audioUrl, filename) {
   URL.revokeObjectURL(url);
 }
 
+// Audio list (current record)
 function renderAudioList() {
   if (synthesizedChunks.length === 0) {
     audioListEl.innerHTML = '';
@@ -233,7 +222,6 @@ function renderAudioList() {
     </div>
   `).join('');
 
-  // Add event listeners for play buttons
   audioListEl.querySelectorAll('.audio-play-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -253,20 +241,67 @@ async function mergeAudioChunks(chunks) {
   if (response.success) {
     return response.audioUrl;
   }
-  // Fallback to first chunk if merge fails
   console.error('Failed to merge chunks:', response.error);
   return chunks[0].audioUrl;
 }
 
+// Save to history (manual button)
+async function handleSaveToHistory() {
+  if (synthesizedChunks.length === 0) return;
+
+  saveHistoryBtn.disabled = true;
+  saveHistoryBtn.textContent = '保存中...';
+
+  try {
+    const mergedAudioUrl = await mergeAudioChunks(synthesizedChunks);
+    const fullText = synthesizedChunks.map(c => c.text).join('');
+
+    const result = await chrome.runtime.sendMessage({
+      type: 'ADD_TO_HISTORY',
+      text: fullText,
+      audioUrl: mergedAudioUrl
+    });
+
+    if (result && result.success) {
+      statusEl.textContent = '已保存到历史记录';
+      statusEl.className = 'status ready';
+    } else {
+      showError('保存失败：' + (result?.error || '未知错误'));
+    }
+  } catch (error) {
+    showError('保存失败：' + error.message);
+  } finally {
+    saveHistoryBtn.disabled = false;
+    saveHistoryBtn.textContent = '保存到历史';
+  }
+}
+
+// Download current (merge chunks then download)
+async function handleDownload() {
+  if (synthesizedChunks.length === 0) return;
+
+  downloadBtn.disabled = true;
+  downloadBtn.textContent = '合并中...';
+
+  try {
+    const mergedAudioUrl = await mergeAudioChunks(synthesizedChunks);
+    downloadAudio(mergedAudioUrl, `readit2me_${Date.now()}.wav`);
+  } catch (error) {
+    showError('下载失败：' + error.message);
+  } finally {
+    downloadBtn.disabled = false;
+    downloadBtn.textContent = '下载';
+  }
+}
+
+// Playback
 function playAudioChunk(index) {
   if (index < 0 || index >= synthesizedChunks.length) return;
 
-  // Check if this item is already playing
   const item = audioListEl.querySelector(`.audio-item[data-index="${index}"]`);
   const btn = item?.querySelector('.audio-play-btn');
 
   if (audioQueue.isPlaying && btn && btn.textContent === '停止') {
-    // This item is playing, stop it
     audioQueue.stop();
     if (btn) {
       btn.textContent = '播放';
@@ -274,20 +309,16 @@ function playAudioChunk(index) {
     }
     item?.classList.remove('playing');
   } else {
-    // Play this item only (single play mode - no auto advance)
     audioQueue.clear();
     audioQueue.singlePlayMode = true;
     audioQueue.enqueue(synthesizedChunks[index].audioUrl);
     audioQueue.play();
 
-    // Update all other buttons to "播放"
     updateAllAudioPlayButtons('播放', index);
-    // Set this button to "停止"
     if (btn) {
       btn.textContent = '停止';
       btn.classList.add('playing');
     }
-    // Highlight this item
     item?.classList.add('playing');
   }
 }
@@ -305,17 +336,21 @@ function updateAudioListHighlight(currentIndex) {
 }
 
 function handleTextSelected(text) {
-  selectedTextEl.textContent = text;
+  if (!selectedTextEl.textContent.trim()) {
+    selectedTextEl.textContent = text;
+  }
   statusEl.textContent = '准备播放';
   statusEl.className = 'status ready';
   playBtn.disabled = false;
 }
 
 async function handlePlay() {
-  const text = selectedTextEl.textContent;
-  if (!text) return;
+  const text = selectedTextEl.textContent.trim();
+  if (!text) {
+    showError('请输入要转换为语音的文字');
+    return;
+  }
 
-  // Get settings
   const settings = await chrome.runtime.sendMessage({ type: 'GET_SETTINGS' });
 
   if (!settings.apiKey) {
@@ -325,24 +360,19 @@ async function handlePlay() {
 
   statusEl.textContent = '正在合成...';
   statusEl.className = 'status playing';
-  playBtn.disabled = true;
-  playSingleBtn.disabled = false;
-  stopBtn.disabled = false;
+  stopBtn && (stopBtn.disabled = false);
   isPlaying = false;
 
   try {
-    // Get voice and styles from settings
     const voice = settings.voice || 'default_zh';
     const styles = settings.styles || [];
     const chunkSize = settings.chunkSize || 100;
 
-    // Split text into chunks
     const chunks = [];
     for (let i = 0; i < text.length; i += chunkSize) {
       chunks.push(text.substring(i, i + chunkSize));
     }
 
-    // Synthesize each chunk
     synthesizedChunks = [];
     for (let i = 0; i < chunks.length; i++) {
       statusEl.textContent = `正在合成 ${i + 1}/${chunks.length}...`;
@@ -363,19 +393,9 @@ async function handlePlay() {
       synthesizedChunks.push({ text: chunks[i], audioUrl });
     }
 
-    // Render audio list
     renderAudioList();
-
-    // Merge all chunks into single audio before saving to history
-    const mergedAudioUrl = await mergeAudioChunks(synthesizedChunks);
-    const fullText = synthesizedChunks.map(c => c.text).join('');
-
-    // Save to history with merged audio
-    await chrome.runtime.sendMessage({
-      type: 'ADD_TO_HISTORY',
-      text: fullText,
-      audioUrl: mergedAudioUrl
-    });
+    saveHistoryBtn.disabled = false;
+    downloadBtn.disabled = false;
 
     // Play all chunks using audio queue
     audioQueue.clear();
@@ -397,10 +417,8 @@ async function handlePlay() {
 
 function handlePlaySingle() {
   if (isPlaying) {
-    // Currently playing - stop it
     handleStop();
   } else {
-    // Start playing from the beginning
     if (synthesizedChunks.length === 0) return;
 
     audioQueue.clear();
@@ -413,7 +431,6 @@ function handlePlaySingle() {
     playSingleBtn.textContent = '停止';
     statusEl.textContent = '正在播放';
     statusEl.className = 'status playing';
-    // Reset all audio list buttons and highlight first item
     updateAllAudioPlayButtons('播放');
     const firstItem = audioListEl.querySelector('.audio-item[data-index="0"]');
     if (firstItem) {
@@ -439,18 +456,13 @@ function updateAllAudioPlayButtons(text, excludeIndex = -1) {
 
 function handleStop() {
   audioQueue.stop();
-
-  playBtn.disabled = false;
-  playSingleBtn.disabled = true;
   playSingleBtn.textContent = '播放';
-  stopBtn.disabled = true;
+  stopBtn && (stopBtn.disabled = true);
   isPlaying = false;
 
   statusEl.textContent = '已停止';
   statusEl.className = 'status';
-  // 停止时隐藏进度条（没有播放列表时不显示）
   progressText.parentElement.classList.add('hidden');
-  // Reset the currently playing audio item button to "播放"
   audioListEl.querySelectorAll('.audio-play-btn.playing').forEach(btn => {
     btn.textContent = '播放';
     btn.classList.remove('playing');
@@ -469,4 +481,8 @@ function showError(message) {
 // Button event listeners
 playBtn.addEventListener('click', handlePlay);
 playSingleBtn.addEventListener('click', handlePlaySingle);
-stopBtn.addEventListener('click', handleStop);
+if (stopBtn) {
+  stopBtn.addEventListener('click', handleStop);
+}
+saveHistoryBtn.addEventListener('click', handleSaveToHistory);
+downloadBtn.addEventListener('click', handleDownload);

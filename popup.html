@@ -16,12 +16,13 @@
     <div id="playPanel" class="panel">
       <div id="status" class="status"></div>
 
-      <div id="selectedText" class="selected-text"></div>
+      <div id="selectedText" class="selected-text" contenteditable="true" placeholder="请输入要转换为语音的文字，或从页面选择"></div>
 
       <div class="controls">
-        <button id="playBtn" disabled>合成语音</button>
-        <button id="playSingleBtn" disabled>播放</button>
-        <button id="stopBtn" disabled>停止</button>
+        <button id="playBtn" >合成语音</button>
+        <button id="playSingleBtn" >播放</button>
+        <button id="saveHistoryBtn" disabled>保存到历史</button>
+        <button id="downloadBtn" disabled>下载</button>
       </div>
 
       <div id="progress" class="progress hidden">
