@@ -7,7 +7,7 @@
  * @param {string[]} styles - Array of style names
  * @returns {Promise<string>} - Base64 encoded audio URL
  */
-async function synthesizeText(text, voice = 'default_zh', styles = []) {
+async function synthesizeText(text, voice = 'mimo_default', styles = []) {
   const settings = await chrome.storage.local.get(['apiKey', 'chunkSize', 'model']);
 
   if (!settings.apiKey) {
@@ -15,7 +15,7 @@ async function synthesizeText(text, voice = 'default_zh', styles = []) {
   }
 
   const styleHeader = styles.length > 0
-    ? `<style>${styles.join(',')}</style>`
+    ? `${styles.join(' ')}`
     : '';
 
   const response = await fetch('https://api.xiaomimimo.com/v1/chat/completions', {
@@ -29,7 +29,7 @@ async function synthesizeText(text, voice = 'default_zh', styles = []) {
       messages: [
         {
           role: 'assistant',
-          content: `${styleHeader}${text}`
+          content: `(${styleHeader})${text}`
         }
       ],
       audio: {

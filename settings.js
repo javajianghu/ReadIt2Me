@@ -1,7 +1,7 @@
 // settings.js
 const DEFAULT_SETTINGS = {
   apiKey: '',
-  voice: 'default_zh',
+  voice: 'mimo_default',
   styles: [],
   chunkSize: 100,
   model: 'mimo-v2.5-tts'

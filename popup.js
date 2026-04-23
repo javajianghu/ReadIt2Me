@@ -364,7 +364,7 @@ async function handlePlay() {
   isPlaying = false;
 
   try {
-    const voice = settings.voice || 'default_zh';
+    const voice = settings.voice || 'mimo_default';
     const styles = settings.styles || [];
     const chunkSize = settings.chunkSize || 100;
 
