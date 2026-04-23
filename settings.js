@@ -3,7 +3,8 @@ const DEFAULT_SETTINGS = {
   apiKey: '',
   voice: 'default_zh',
   styles: [],
-  chunkSize: 100
+  chunkSize: 100,
+  model: 'mimo-v2.5-tts'
 };
 
 async function loadSettings() {
@@ -21,6 +22,7 @@ async function initializeSettingsForm() {
   document.getElementById('apiKey').value = settings.apiKey;
   document.getElementById('voice').value = settings.voice;
   document.getElementById('chunkSize').value = settings.chunkSize;
+  document.getElementById('model').value = settings.model;
 
   // Style checkboxes - predefined list of available styles
   const availableStyles = [
@@ -64,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
       apiKey: document.getElementById('apiKey').value,
       voice: document.getElementById('voice').value,
       chunkSize: parseInt(document.getElementById('chunkSize').value, 10),
+      model: document.getElementById('model').value,
       styles
     });
     document.getElementById('status').textContent = '设置已保存！';

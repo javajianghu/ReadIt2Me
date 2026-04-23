@@ -8,7 +8,7 @@
  * @returns {Promise<string>} - Base64 encoded audio URL
  */
 async function synthesizeText(text, voice = 'default_zh', styles = []) {
-  const settings = await chrome.storage.local.get(['apiKey', 'chunkSize']);
+  const settings = await chrome.storage.local.get(['apiKey', 'chunkSize', 'model']);
 
   if (!settings.apiKey) {
     throw new Error('API key not configured. Please set it in settings.');
@@ -25,7 +25,7 @@ async function synthesizeText(text, voice = 'default_zh', styles = []) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: 'mimo-v2-tts',
+      model: settings.model || 'mimo-v2.5-tts',
       messages: [
         {
           role: 'assistant',
@@ -75,7 +75,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === 'GET_SETTINGS') {
-    chrome.storage.local.get(['apiKey', 'voice', 'styles', 'chunkSize'])
+    chrome.storage.local.get(['apiKey', 'voice', 'styles', 'chunkSize', 'model'])
       .then(settings => sendResponse(settings));
     return true;
   }
